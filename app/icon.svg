@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The 60/30/10 split as a pie, in the "Warm paper" preset colours. Slices start at 12 o'clock and run clockwise. -->
+  <path d="M16 16 L16 2 A14 14 0 1 1 7.771 27.326 Z" fill="#F7F3EC"/>
+  <path d="M16 16 L7.771 27.326 A14 14 0 0 1 7.771 4.674 Z" fill="#2F4B5C"/>
+  <path d="M16 16 L7.771 4.674 A14 14 0 0 1 16 2 Z" fill="#E07A5F"/>
+  <!-- The outline keeps the pale 60% slice visible on light tab bars. -->
+  <circle cx="16" cy="16" r="14" fill="none" stroke="#2F4B5C" stroke-width="2"/>
+</svg>
