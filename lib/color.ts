@@ -72,11 +72,31 @@ export function hexToHsv(hex: string): Hsv {
   return { h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max };
 }
 
-/** Base, support and accent. The picked colour is used unchanged as the 30% support colour. */
-export function goldenColours(main: Hsv, mood: Mood): [Hsv, Hsv, Hsv] {
-  const turn = (n: number) => (main.h + n * 137.508) % 360;
-  const base = mood === "light" ? { h: turn(2), s: 0.05, v: 0.97 } : { h: turn(2), s: 0.25, v: 0.11 };
-  return [base, main, { ...main, h: turn(1) }];
-}
+const GOLDEN = 137.508;
+const turn = (h: number, degrees: number) => (((h + degrees) % 360) + 360) % 360;
 
-export const goldenPalette = (main: Hsv, mood: Mood) => goldenColours(main, mood).map(hsvToHex) as Palette;
+// Saturation and brightness that keep a background calm and easy to read on.
+// Saturation is high enough that the hues can still be told apart.
+const SAFE_BASE: Record<Mood, { s: number; v: number }> = {
+  light: { s: 0.1, v: 0.97 },
+  dark: { s: 0.55, v: 0.13 },
+};
+// Starting saturation and brightness for a suggested support colour, chosen to pass "Support vs base".
+const SUGGESTED_SUPPORT: Record<Mood, { s: number; v: number }> = {
+  light: { s: 0.55, v: 0.45 },
+  dark: { s: 0.5, v: 0.75 },
+};
+
+export const BASE_HUES = Array.from({ length: 12 }, (_, i) => i * 30);
+
+/** A safe background for this hue and mood. */
+export const safeBase = (h: number, mood: Mood): Hsv => ({ h, ...SAFE_BASE[mood] });
+
+/** The golden-angle support colour for a background: base hue minus two golden angles. */
+export const suggestSupport = (base: Hsv, mood: Mood): Hsv => ({ h: turn(base.h, -2 * GOLDEN), ...SUGGESTED_SUPPORT[mood] });
+
+/** The accent follows the support colour by one golden angle. */
+export const accentFor = (support: Hsv): Hsv => ({ ...support, h: turn(support.h, GOLDEN) });
+
+/** Base 60%, support 30%, accent 10%. The background and support colour are used unchanged. */
+export const wheelPalette = (base: Hsv, support: Hsv) => [base, support, accentFor(support)].map(hsvToHex) as Palette;
