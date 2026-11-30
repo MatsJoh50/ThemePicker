@@ -3,7 +3,7 @@
 Tool to help you see the colour theme of your website or app.
 
 ## Features
-- 60-30-10 colour roles, preset themes and a golden-angle colour wheel
+- 60-30-10 colour roles, preset themes and a full colour wheel with golden-angle suggestions
 - Business, Blog, Planner and Custom (drag and drop) previews
 - Contrast checks
 - Export to CSS, SCSS, Bootstrap 5, Tailwind v4 and Material 3 starter tokens
