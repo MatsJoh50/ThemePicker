@@ -5,7 +5,7 @@ A tool for previewing a colour theme on mock pages. Repo: https://github.com/Mat
 ## Commands
 - `npm install`
 - `npm run dev` (http://localhost:3000)
-- `npm run build` and `npm run typecheck` to verify changes
+- `npm test`, `npm run typecheck` and `npm run build` to verify changes
 
 ## Structure
 Next.js App Router with TypeScript (5.x).
@@ -18,6 +18,15 @@ Next.js App Router with TypeScript (5.x).
 - `components/mocks.tsx`: Business, Blog and Planner mock content
 - `lib/color.ts`, `lib/export.ts`, `lib/share.ts`, `lib/blocks.tsx`
 
+## Tests
+Vitest, for the pure code in `lib/` only. UI and pointer behaviour are checked by hand in a real browser (jsdom can't reproduce them).
+
+- `tests/readability.test.ts`: every palette the golden wheel suggests passes `readabilityChecks` (the same checks the sidebar shows).
+- `tests/share.test.ts`: fixed share links still read and write the same way, and no linked block id has been removed.
+- `tests/export.test.ts`: snapshots of each export format.
+
+If a test fails, fix the code, not the test. Change what a test expects only when the behaviour is meant to change, and say so in the commit. Update export snapshots with `npx vitest run -u` only after reviewing the new output.
+
 ## Things to keep
 - Colour roles are 60% base, 30% support, 10% accent.
 - Golden wheel flow: the 60% base is chosen from a ring of 12 safe backgrounds (pale for a light base, deep for a dark base). Choosing one suggests the golden-angle support colour (base hue − 275°). Dragging the wheel then changes only the 30% support colour, and the 10% accent follows it by +137.5°.
@@ -29,7 +38,8 @@ Next.js App Router with TypeScript (5.x).
 
 ## Status (2026-11-30)
 - The Next.js conversion (PR #1) and the full colour wheel (PR #2) are merged into `main`.
-- There are no automated tests in the repo.
+- Unit tests cover `lib/` (see Tests). There is no CI, so run `npm test` before committing.
+- 5 of the 8 presets fail a readability check (accent or support colour against the background); the tests don't cover presets.
 
 ## Not yet verified
 - Finger dragging on a real touch device, including tapping the 28px background swatches around the wheel.

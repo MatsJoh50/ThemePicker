@@ -55,6 +55,17 @@ export function derive([bg, sec, acc]: Palette) {
 }
 export type Derived = ReturnType<typeof derive>;
 
+/** The readability checks shown in the sidebar: label, contrast ratio and the minimum that passes. */
+export function readabilityChecks(d: Derived): [string, number, number][] {
+  return [
+    ["Body text on base", contrast(d.text, d.bg), 4.5],
+    ["Text on support", contrast(d.onsec, d.sec), 4.5],
+    ["Text on accent", contrast(d.onacc, d.acc), 4.5],
+    ["Support vs base", contrast(d.sec, d.bg), 3],
+    ["Accent vs base", contrast(d.acc, d.bg), 3],
+  ];
+}
+
 export function hsvToHex({ h, s, v }: Hsv) {
   const f = (n: number) => {
     const k = (n + h / 60) % 6;
