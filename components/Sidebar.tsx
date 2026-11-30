@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import ColorWheel from "./ColorWheel";
-import { PRESETS, contrast, goldenPalette, isHex, type Derived, type Mood, type Palette } from "@/lib/color";
+import { PRESETS, contrast, readableOn, goldenPalette, hexToHsv, isHex, type Derived, type Hsv, type Mood, type Palette } from "@/lib/color";
 import { FORMATS, exportCode, type Format } from "@/lib/export";
 
 const ROLES = [["60% Base", "Backgrounds"], ["30% Support", "Header, panels"], ["10% Accent", "Buttons, highlights"]];
@@ -42,13 +42,20 @@ type Props = {
 
 export default function Sidebar({ palette, derived, onPalette, saved, onSave, onShare }: Props) {
   const [tab, setTab] = useState<"presets" | "wheel">("presets");
-  const [hue, setHue] = useState(205);
-  const [mood, setMood] = useState<Mood>("soft");
+  const [main, setMain] = useState<Hsv>(() => hexToHsv(palette[1]));
+  const [mood, setMood] = useState<Mood>("light");
   const [format, setFormat] = useState<Format>("css");
   const [message, setMessage] = useState("");
   const [share, setShare] = useState<{ url: string; copied: boolean; query: string } | null>(null);
 
-  const golden = (h: number, m: Mood) => { setHue(h); setMood(m); onPalette(goldenPalette(h, m)); };
+  const golden = (next: Hsv, m: Mood) => { setMain(next); setMood(m); onPalette(goldenPalette(next, m)); };
+  // Opening the wheel starts from the current colours and changes nothing until you pick.
+  const openWheel = () => {
+    if (tab === "wheel") return;
+    setMain(hexToHsv(palette[1]));
+    setMood(readableOn(palette[0]) === "#FFFFFF" ? "dark" : "light");
+    setTab("wheel");
+  };
   const code = exportCode(format, derived);
 
   const checks: [string, number, number][] = [
@@ -97,7 +104,7 @@ export default function Sidebar({ palette, derived, onPalette, saved, onSave, on
       <h2>Start from</h2>
       <div className="tabs">
         <button aria-pressed={tab === "presets"} onClick={() => setTab("presets")}>Preset themes</button>
-        <button aria-pressed={tab === "wheel"} onClick={() => { setTab("wheel"); golden(hue, mood); }}>Golden wheel</button>
+        <button aria-pressed={tab === "wheel"} onClick={openWheel}>Golden wheel</button>
       </div>
       {tab === "presets" ? (
         <div className="presets" style={{ marginTop: 8 }}>
@@ -105,11 +112,11 @@ export default function Sidebar({ palette, derived, onPalette, saved, onSave, on
         </div>
       ) : (
         <div style={{ marginTop: 10 }}>
-          <ColorWheel hue={hue} onChange={(h) => golden(h, mood)} />
-          <p style={{ fontSize: 12, margin: "0 0 6px", textAlign: "center" }}>Drag around the ring. The hues are spaced by the golden angle, 137.5°.</p>
+          <ColorWheel value={main} mood={mood} onChange={(next) => golden(next, mood)} />
+          <p style={{ fontSize: 12, margin: "6px 0", textAlign: "center" }}>Drag anywhere on the wheel to pick your 30% colour. The 60 and 10 colours follow, spaced by the golden angle (137.5°).</p>
           <div className="tabs">
-            {(["soft", "bold", "dark"] as const).map((m) => (
-              <button key={m} aria-pressed={mood === m} onClick={() => golden(hue, m)}>{m[0].toUpperCase() + m.slice(1)}</button>
+            {(["light", "dark"] as const).map((m) => (
+              <button key={m} aria-pressed={mood === m} onClick={() => golden(main, m)}>{m === "light" ? "Light base" : "Dark base"}</button>
             ))}
           </div>
         </div>

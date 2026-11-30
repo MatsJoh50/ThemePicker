@@ -1,5 +1,6 @@
 export type Palette = [string, string, string]; // base 60%, support 30%, accent 10%
-export type Mood = "soft" | "bold" | "dark";
+export type Mood = "light" | "dark";
+export type Hsv = { h: number; s: number; v: number }; // h in degrees, s and v from 0 to 1
 
 export const PRESETS: Record<string, Palette> = {
   "Warm paper": ["#F7F3EC", "#2F4B5C", "#E07A5F"],
@@ -54,24 +55,28 @@ export function derive([bg, sec, acc]: Palette) {
 }
 export type Derived = ReturnType<typeof derive>;
 
-export function hsl(h: number, s: number, l: number) {
-  s /= 100;
-  l /= 100;
+export function hsvToHex({ h, s, v }: Hsv) {
   const f = (n: number) => {
-    const k = (n + h / 30) % 12;
-    return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+    const k = (n + h / 60) % 6;
+    return 255 * v * (1 - s * Math.max(0, Math.min(k, 4 - k, 1)));
   };
-  return toHex([f(0), f(8), f(4)]);
+  return toHex([f(5), f(3), f(1)]);
 }
 
-export const goldenHues = (hue: number) => [0, 1, 2].map((i) => (hue + i * 137.508) % 360);
-
-export function goldenPalette(hue: number, mood: Mood): Palette {
-  const [a, b, c] = goldenHues(hue);
-  const moods: Record<Mood, Palette> = {
-    soft: [hsl(a, 35, 95), hsl(b, 35, 32), hsl(c, 68, 48)],
-    bold: [hsl(a, 60, 96), hsl(b, 70, 28), hsl(c, 90, 50)],
-    dark: [hsl(a, 25, 10), hsl(b, 30, 23), hsl(c, 80, 62)],
-  };
-  return moods[mood];
+export function hexToHsv(hex: string): Hsv {
+  const [r, g, b] = rgb(hex).map((x) => x / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  let h = 0;
+  if (d) h = max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max };
 }
+
+/** Base, support and accent. The picked colour is used unchanged as the 30% support colour. */
+export function goldenColours(main: Hsv, mood: Mood): [Hsv, Hsv, Hsv] {
+  const turn = (n: number) => (main.h + n * 137.508) % 360;
+  const base = mood === "light" ? { h: turn(2), s: 0.05, v: 0.97 } : { h: turn(2), s: 0.25, v: 0.11 };
+  return [base, main, { ...main, h: turn(1) }];
+}
+
+export const goldenPalette = (main: Hsv, mood: Mood) => goldenColours(main, mood).map(hsvToHex) as Palette;
