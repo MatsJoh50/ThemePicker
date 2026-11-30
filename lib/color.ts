@@ -106,6 +106,12 @@ export const safeBase = (h: number, mood: Mood): Hsv => ({ h, ...SAFE_BASE[mood]
 /** The golden-angle support colour for a background: base hue minus two golden angles. */
 export const suggestSupport = (base: Hsv, mood: Mood): Hsv => ({ h: turn(base.h, -2 * GOLDEN), ...SUGGESTED_SUPPORT[mood] });
 
+/** Automatic background: a safe background two golden angles round from the support colour. */
+export const autoBase = (support: Hsv, mood: Mood): Hsv => safeBase(turn(support.h, 2 * GOLDEN), mood);
+
+/** Moves a support colour to the suggested saturation and brightness for a mood, keeping its hue. */
+export const supportForMood = (support: Hsv, mood: Mood): Hsv => ({ h: support.h, ...SUGGESTED_SUPPORT[mood] });
+
 /** The accent follows the support colour by one golden angle. */
 export const accentFor = (support: Hsv): Hsv => ({ ...support, h: turn(support.h, GOLDEN) });
 

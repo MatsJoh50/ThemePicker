@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import ColorWheel from "./ColorWheel";
-import { PRESETS, readabilityChecks, readableOn, hexToHsv, isHex, safeBase, suggestSupport, wheelPalette, type Derived, type Hsv, type Mood, type Palette } from "@/lib/color";
+import { PRESETS, autoBase, readabilityChecks, readableOn, hexToHsv, isHex, safeBase, suggestSupport, supportForMood, wheelPalette, type Derived, type Hsv, type Mood, type Palette } from "@/lib/color";
 import { FORMATS, exportCode, type Format } from "@/lib/export";
 
 const ROLES = [["60% Base", "Backgrounds"], ["30% Support", "Header, panels"], ["10% Accent", "Buttons, highlights"]];
@@ -45,18 +45,27 @@ export default function Sidebar({ palette, derived, onPalette, saved, onSave, on
   const [base, setBase] = useState<Hsv>(() => hexToHsv(palette[0]));
   const [main, setMain] = useState<Hsv>(() => hexToHsv(palette[1]));
   const [mood, setMood] = useState<Mood>("light");
+  // "auto": the background follows the support colour by the golden angle.
+  // "choose": the background is picked from the ring and stays put while you drag.
+  const [bgMode, setBgMode] = useState<"auto" | "choose">("auto");
   const [format, setFormat] = useState<Format>("css");
   const [message, setMessage] = useState("");
   const [share, setShare] = useState<{ url: string; copied: boolean; query: string } | null>(null);
 
   const apply = (b: Hsv, s: Hsv) => { setBase(b); setMain(s); onPalette(wheelPalette(b, s)); };
+  const drag = (next: Hsv) => apply(bgMode === "auto" ? autoBase(next, mood) : base, next);
   // Choosing a background also suggests its golden-angle support colour.
   const chooseBase = (b: Hsv) => apply(b, suggestSupport(b, mood));
   // Switching mood keeps both hues and moves them to safe values for the new mood.
   const switchMood = (m: Mood) => {
-    const b = safeBase(base.h, m);
+    const s = supportForMood(main, m);
     setMood(m);
-    apply(b, { ...suggestSupport(b, m), h: main.h });
+    apply(bgMode === "auto" ? autoBase(s, m) : safeBase(base.h, m), s);
+  };
+  // Switching to automatic recalculates the background at once; switching to choose waits for a pick.
+  const switchBgMode = (next: "auto" | "choose") => {
+    setBgMode(next);
+    if (next === "auto") apply(autoBase(main, mood), main);
   };
   // Opening the wheel starts from the current colours and changes nothing until you pick.
   const openWheel = () => {
@@ -116,8 +125,19 @@ export default function Sidebar({ palette, derived, onPalette, saved, onSave, on
         </div>
       ) : (
         <div style={{ marginTop: 10 }}>
-          <ColorWheel base={base} value={main} mood={mood} onBase={chooseBase} onChange={(next) => apply(base, next)} />
-          <p style={{ fontSize: 12, margin: "6px 0", textAlign: "center" }}>1. Pick a 60% background from the ring. Its golden-angle 30% colour is suggested for you.<br />2. Drag on the wheel to adjust the 30% colour. The 10% accent follows by the golden angle (137.5°).</p>
+          <div className="tabs" role="group" aria-labelledby="bg-mode" style={{ alignItems: "center" }}>
+            <span id="bg-mode" style={{ fontSize: 13 }}>60% background:</span>
+            <button aria-pressed={bgMode === "auto"} onClick={() => switchBgMode("auto")}>Auto</button>
+            <button aria-pressed={bgMode === "choose"} onClick={() => switchBgMode("choose")}>Choose</button>
+          </div>
+          <ColorWheel base={base} value={main} mood={mood} showRing={bgMode === "choose"} onBase={chooseBase} onChange={drag} />
+          <p style={{ fontSize: 12, margin: "6px 0", textAlign: "center" }}>
+            {bgMode === "auto" ? (
+              <>Drag on the wheel to pick your 30% colour. The 60% background and 10% accent follow, spaced by the golden angle (137.5°).</>
+            ) : (
+              <>1. Pick a 60% background from the ring. Its golden-angle 30% colour is suggested for you.<br />2. Drag on the wheel to adjust the 30% colour. The background stays put, and the 10% accent follows by the golden angle (137.5°).</>
+            )}
+          </p>
           <div className="tabs">
             {(["light", "dark"] as const).map((m) => (
               <button key={m} aria-pressed={mood === m} onClick={() => switchMood(m)}>{m === "light" ? "Light base" : "Dark base"}</button>
