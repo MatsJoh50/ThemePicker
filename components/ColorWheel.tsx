@@ -65,7 +65,16 @@ export default function ColorWheel({ base, value, mood, showRing, onBase, onChan
         <div
           className="wheelwrap" tabIndex={0} role="group" style={{ left: AREA / 2 - RADIUS, top: AREA / 2 - RADIUS }}
           aria-label="Colour wheel for the 30% support colour. Left and right change the hue, up and down change the saturation."
-          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pick(e); }}
+          // preventDefault stops a mouse press from starting a text selection. Without it, the next
+          // press lands on that selection, the browser starts a drag-and-drop and cancels the drag.
+          // It also stops the press from focusing the wheel, so focus it here for the arrow keys.
+          onPointerDown={(e) => {
+            e.preventDefault();
+            e.currentTarget.focus();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            pick(e);
+          }}
+          onDragStart={(e) => e.preventDefault()}
           onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) pick(e); }}
           onKeyDown={key}
         >
