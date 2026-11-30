@@ -1,14 +1,30 @@
 "use client";
-import type { KeyboardEvent, PointerEvent } from "react";
-import { goldenColours, hsvToHex, type Hsv, type Mood } from "@/lib/color";
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
+import { BASE_HUES, accentFor, hsvToHex, safeBase, type Hsv, type Mood } from "@/lib/color";
 
 const RADIUS = 100;
+// The background swatches sit in a ring just outside the wheel.
+const CHIP = 28;
+const RING = RADIUS + 6 + CHIP / 2;
+const AREA = 2 * (RING + CHIP / 2);
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
+// Rounded so server and browser render identical markup.
+const at = (h: number, r: number, centre: number) => {
+  const a = (h * Math.PI) / 180;
+  return { left: `${(centre + r * Math.sin(a)).toFixed(2)}px`, top: `${(centre - r * Math.cos(a)).toFixed(2)}px` };
+};
 
-type Props = { value: Hsv; mood: Mood; onChange: (value: Hsv) => void };
+type Props = {
+  base: Hsv;
+  value: Hsv;
+  mood: Mood;
+  onBase: (base: Hsv) => void;
+  onChange: (value: Hsv) => void;
+};
 
 // Angle is the hue, distance from the centre is the saturation. Brightness has its own slider.
-export default function ColorWheel({ value, mood, onChange }: Props) {
+// The ring of swatches around the wheel offers safe backgrounds for the current mood.
+export default function ColorWheel({ base, value, mood, onBase, onChange }: Props) {
   const pick = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - r.left - r.width / 2;
@@ -27,32 +43,38 @@ export default function ColorWheel({ value, mood, onChange }: Props) {
     e.preventDefault();
     onChange(next[e.key]);
   };
-  const [base, main, accent] = goldenColours(value, mood);
+  const baseHex = hsvToHex(base);
   // The picked colour is drawn last so that it stays on top.
-  const dots = [[base, 60], [accent, 10], [main, 30]] as const;
+  const dots = [[base, 60], [accentFor(value), 10], [value, 30]] as const;
 
   return (
     <>
-      <div
-        className="wheelwrap" tabIndex={0} role="group"
-        aria-label="Colour wheel. Left and right change the hue, up and down change the saturation."
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pick(e); }}
-        onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) pick(e); }}
-        onKeyDown={key}
-      >
-        <div className="wheel" />
-        <div className="shade" style={{ opacity: 1 - value.v }} />
-        {dots.map(([colour, share]) => {
-          const a = (colour.h * Math.PI) / 180;
-          // Rounded so server and browser render identical markup.
-          const left = (RADIUS + RADIUS * colour.s * Math.sin(a)).toFixed(2);
-          const top = (RADIUS - RADIUS * colour.s * Math.cos(a)).toFixed(2);
+      <div className="wheelarea" style={{ width: AREA, height: AREA }}>
+        {BASE_HUES.map((h) => {
+          const chip = hsvToHex(safeBase(h, mood));
           return (
-            <div key={share} className={share === 30 ? "dot main" : "dot"} style={{ left: `${left}px`, top: `${top}px`, background: hsvToHex(colour) }}>
-              {share}
-            </div>
+            <button
+              key={h} type="button" className="basechip" style={{ ...at(h, RING, AREA / 2), "--chip": chip } as CSSProperties}
+              aria-pressed={chip === baseHex} aria-label={`${mood === "light" ? "Light" : "Dark"} background ${chip}`} title={chip}
+              onClick={() => onBase(safeBase(h, mood))}
+            />
           );
         })}
+        <div
+          className="wheelwrap" tabIndex={0} role="group" style={{ left: AREA / 2 - RADIUS, top: AREA / 2 - RADIUS }}
+          aria-label="Colour wheel for the 30% support colour. Left and right change the hue, up and down change the saturation."
+          onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pick(e); }}
+          onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) pick(e); }}
+          onKeyDown={key}
+        >
+          <div className="wheel" />
+          <div className="shade" style={{ opacity: 1 - value.v }} />
+          {dots.map(([colour, share]) => (
+            <div key={share} className={share === 30 ? "dot main" : "dot"} style={{ ...at(colour.h, RADIUS * colour.s, RADIUS), background: hsvToHex(colour) }}>
+              {share}
+            </div>
+          ))}
+        </div>
       </div>
       <label className="brightness">
         Brightness

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import ColorWheel from "./ColorWheel";
-import { PRESETS, contrast, readableOn, goldenPalette, hexToHsv, isHex, type Derived, type Hsv, type Mood, type Palette } from "@/lib/color";
+import { PRESETS, contrast, readableOn, hexToHsv, isHex, safeBase, suggestSupport, wheelPalette, type Derived, type Hsv, type Mood, type Palette } from "@/lib/color";
 import { FORMATS, exportCode, type Format } from "@/lib/export";
 
 const ROLES = [["60% Base", "Backgrounds"], ["30% Support", "Header, panels"], ["10% Accent", "Buttons, highlights"]];
@@ -42,16 +42,26 @@ type Props = {
 
 export default function Sidebar({ palette, derived, onPalette, saved, onSave, onShare }: Props) {
   const [tab, setTab] = useState<"presets" | "wheel">("presets");
+  const [base, setBase] = useState<Hsv>(() => hexToHsv(palette[0]));
   const [main, setMain] = useState<Hsv>(() => hexToHsv(palette[1]));
   const [mood, setMood] = useState<Mood>("light");
   const [format, setFormat] = useState<Format>("css");
   const [message, setMessage] = useState("");
   const [share, setShare] = useState<{ url: string; copied: boolean; query: string } | null>(null);
 
-  const golden = (next: Hsv, m: Mood) => { setMain(next); setMood(m); onPalette(goldenPalette(next, m)); };
+  const apply = (b: Hsv, s: Hsv) => { setBase(b); setMain(s); onPalette(wheelPalette(b, s)); };
+  // Choosing a background also suggests its golden-angle support colour.
+  const chooseBase = (b: Hsv) => apply(b, suggestSupport(b, mood));
+  // Switching mood keeps both hues and moves them to safe values for the new mood.
+  const switchMood = (m: Mood) => {
+    const b = safeBase(base.h, m);
+    setMood(m);
+    apply(b, { ...suggestSupport(b, m), h: main.h });
+  };
   // Opening the wheel starts from the current colours and changes nothing until you pick.
   const openWheel = () => {
     if (tab === "wheel") return;
+    setBase(hexToHsv(palette[0]));
     setMain(hexToHsv(palette[1]));
     setMood(readableOn(palette[0]) === "#FFFFFF" ? "dark" : "light");
     setTab("wheel");
@@ -112,11 +122,11 @@ export default function Sidebar({ palette, derived, onPalette, saved, onSave, on
         </div>
       ) : (
         <div style={{ marginTop: 10 }}>
-          <ColorWheel value={main} mood={mood} onChange={(next) => golden(next, mood)} />
-          <p style={{ fontSize: 12, margin: "6px 0", textAlign: "center" }}>Drag anywhere on the wheel to pick your 30% colour. The 60 and 10 colours follow, spaced by the golden angle (137.5°).</p>
+          <ColorWheel base={base} value={main} mood={mood} onBase={chooseBase} onChange={(next) => apply(base, next)} />
+          <p style={{ fontSize: 12, margin: "6px 0", textAlign: "center" }}>1. Pick a 60% background from the ring. Its golden-angle 30% colour is suggested for you.<br />2. Drag on the wheel to adjust the 30% colour. The 10% accent follows by the golden angle (137.5°).</p>
           <div className="tabs">
             {(["light", "dark"] as const).map((m) => (
-              <button key={m} aria-pressed={mood === m} onClick={() => golden(main, m)}>{m === "light" ? "Light base" : "Dark base"}</button>
+              <button key={m} aria-pressed={mood === m} onClick={() => switchMood(m)}>{m === "light" ? "Light base" : "Dark base"}</button>
             ))}
           </div>
         </div>
