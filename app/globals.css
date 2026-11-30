@@ -14,8 +14,8 @@ button,select{font:inherit;cursor:pointer}
 .chip{display:flex;height:16px;border-radius:4px;overflow:hidden;margin-bottom:3px;border:1px solid #0002}
 .chip i:nth-child(1){flex:6}.chip i:nth-child(2){flex:3}.chip i:nth-child(3){flex:1}
 .wheelarea{position:relative;margin:8px auto 12px}
-.wheelwrap{position:absolute;left:30px;top:30px;width:200px;height:200px;touch-action:none;border-radius:50%;cursor:crosshair}
-.basechip{position:absolute;width:22px;height:22px;margin:-11px;padding:0;border-radius:50%;border:1px solid #0004;cursor:pointer}
+.wheelwrap{position:absolute;width:200px;height:200px;touch-action:none;border-radius:50%;cursor:crosshair}
+.basechip{position:absolute;width:28px;height:28px;margin:-14px;padding:0;border-radius:50%;border:1px solid #0004;cursor:pointer}
 .basechip,.basechip[aria-pressed=true]{background:var(--chip)!important}
 .basechip[aria-pressed=true]{outline:2px solid #18181b;outline-offset:2px}
 .wheel,.shade{position:absolute;inset:0;border-radius:50%}

@@ -4,8 +4,8 @@ import { BASE_HUES, accentFor, hsvToHex, safeBase, type Hsv, type Mood } from "@
 
 const RADIUS = 100;
 // The background swatches sit in a ring just outside the wheel.
-const CHIP = 22;
-const RING = RADIUS + 8 + CHIP / 2;
+const CHIP = 28;
+const RING = RADIUS + 6 + CHIP / 2;
 const AREA = 2 * (RING + CHIP / 2);
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 // Rounded so server and browser render identical markup.
@@ -61,7 +61,7 @@ export default function ColorWheel({ base, value, mood, onBase, onChange }: Prop
           );
         })}
         <div
-          className="wheelwrap" tabIndex={0} role="group"
+          className="wheelwrap" tabIndex={0} role="group" style={{ left: AREA / 2 - RADIUS, top: AREA / 2 - RADIUS }}
           aria-label="Colour wheel for the 30% support colour. Left and right change the hue, up and down change the saturation."
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); pick(e); }}
           onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) pick(e); }}
