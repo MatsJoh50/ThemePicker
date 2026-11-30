@@ -18,13 +18,15 @@ type Props = {
   base: Hsv;
   value: Hsv;
   mood: Mood;
+  showRing: boolean;
   onBase: (base: Hsv) => void;
   onChange: (value: Hsv) => void;
 };
 
 // Angle is the hue, distance from the centre is the saturation. Brightness has its own slider.
-// The ring of swatches around the wheel offers safe backgrounds for the current mood.
-export default function ColorWheel({ base, value, mood, onBase, onChange }: Props) {
+// When shown, the ring of swatches around the wheel offers safe backgrounds for the current mood.
+// The area keeps its size when the ring is hidden, so the layout does not jump.
+export default function ColorWheel({ base, value, mood, showRing, onBase, onChange }: Props) {
   const pick = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - r.left - r.width / 2;
@@ -50,7 +52,7 @@ export default function ColorWheel({ base, value, mood, onBase, onChange }: Prop
   return (
     <>
       <div className="wheelarea" style={{ width: AREA, height: AREA }}>
-        {BASE_HUES.map((h) => {
+        {showRing && BASE_HUES.map((h) => {
           const chip = hsvToHex(safeBase(h, mood));
           return (
             <button
