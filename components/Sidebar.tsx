@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import ColorWheel from "./ColorWheel";
-import { PRESETS, autoBase, contrast, readableOn, hexToHsv, isHex, safeBase, suggestSupport, supportForMood, wheelPalette, type Derived, type Hsv, type Mood, type Palette } from "@/lib/color";
+import { PRESETS, autoBase, readabilityChecks, readableOn, hexToHsv, isHex, safeBase, suggestSupport, supportForMood, wheelPalette, type Derived, type Hsv, type Mood, type Palette } from "@/lib/color";
 import { FORMATS, exportCode, type Format } from "@/lib/export";
 
 const ROLES = [["60% Base", "Backgrounds"], ["30% Support", "Header, panels"], ["10% Accent", "Buttons, highlights"]];
@@ -77,13 +77,7 @@ export default function Sidebar({ palette, derived, onPalette, saved, onSave, on
   };
   const code = exportCode(format, derived);
 
-  const checks: [string, number, number][] = [
-    ["Body text on base", contrast(derived.text, derived.bg), 4.5],
-    ["Text on support", contrast(derived.onsec, derived.sec), 4.5],
-    ["Text on accent", contrast(derived.onacc, derived.acc), 4.5],
-    ["Support vs base", contrast(derived.sec, derived.bg), 3],
-    ["Accent vs base", contrast(derived.acc, derived.bg), 3],
-  ];
+  const checks = readabilityChecks(derived);
 
   const copyCode = async () => {
     try { await navigator.clipboard.writeText(code); setMessage("Code copied."); }

@@ -1,0 +1,50 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`exported code > bootstrap 1`] = `
+"// Set these before importing Bootstrap
+$primary: #E07A5F;
+$secondary: #2F4B5C;
+$body-bg: #F7F3EC;
+$body-color: #090F12;
+
+@import "bootstrap/scss/bootstrap";"
+`;
+
+exports[`exported code > css 1`] = `
+":root {
+  --base: #F7F3EC;
+  --support: #2F4B5C;
+  --accent: #E07A5F;
+  --text: #090F12;
+}"
+`;
+
+exports[`exported code > material 1`] = `
+"/* Starter set, not a full Material scheme */
+:root {
+  --md-sys-color-primary: #E07A5F;
+  --md-sys-color-on-primary: #000000;
+  --md-sys-color-secondary: #2F4B5C;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-surface: #F7F3EC;
+  --md-sys-color-on-surface: #090F12;
+}"
+`;
+
+exports[`exported code > scss 1`] = `
+"$base: #F7F3EC;
+$support: #2F4B5C;
+$accent: #E07A5F;
+$text: #090F12;"
+`;
+
+exports[`exported code > tailwind 1`] = `
+"@import "tailwindcss";
+
+@theme {
+  --color-base: #F7F3EC;
+  --color-support: #2F4B5C;
+  --color-accent: #E07A5F;
+  --color-text: #090F12;
+}"
+`;
